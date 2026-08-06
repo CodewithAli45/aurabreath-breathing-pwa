@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AuraBreath - Mindful Breathing & Sleep PWA",
+  title: "AuraBreath - Mindful Breathing & Sleep",
   description: "Transform your stress into serenity with guided breathing exercises, animated visualizers, ambient soundscapes, and mindfulness streak tracking.",
   manifest: "/manifest.json",
   appleWebApp: {

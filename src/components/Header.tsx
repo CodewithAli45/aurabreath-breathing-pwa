@@ -45,9 +45,9 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-cyan-200 to-indigo-300">
                 AuraBreath
               </span>
-              <span className="text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20">
+              {/*<span className="text-[10px] font-semibold tracking-wide uppercase px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20">
                 PWA
-              </span>
+              </span>*/}
             </div>
             <p className="text-xs text-slate-400 font-medium hidden sm:block">Mindful Breathing & Balance</p>
           </div>
