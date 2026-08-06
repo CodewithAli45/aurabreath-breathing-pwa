@@ -37,9 +37,9 @@ export const AmbientMixer: React.FC<AmbientMixerProps> = ({ currentSound, volume
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-40">
+    <div className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] sm:bottom-6 sm:right-6">
       {isOpen ? (
-        <div className="w-72 p-4 rounded-3xl bg-slate-900/95 border border-slate-800 backdrop-blur-2xl shadow-2xl space-y-4 animate-scaleIn">
+        <div className="w-[min(18rem,calc(100vw-2rem))] p-4 rounded-3xl bg-slate-900/95 border border-slate-800 backdrop-blur-2xl shadow-2xl space-y-4 animate-scaleIn">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-teal-400 flex items-center gap-1.5">
               <Volume2 className="w-4 h-4" /> Ambient Soundscape

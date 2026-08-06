@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       session: newSession,
       message: 'Session recorded successfully on API'
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ status: 'error', message: 'Failed to log session' }, { status: 400 });
   }
 }

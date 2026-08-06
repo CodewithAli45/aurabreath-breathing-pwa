@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
-import { Play, Pause, RotateCcw, Maximize2, Minimize2, CheckCircle2, ChevronRight, Volume2, Sparkles } from 'lucide-react';
+import { Play, Pause, RotateCcw, Maximize2, Minimize2, CheckCircle2, ChevronRight, Sparkles } from 'lucide-react';
 import { BreathingTechnique, BreathPhase, SessionRecord } from '@/types';
 import { soundEngine } from '@/lib/audio';
 import { saveSessionRecord } from '@/lib/storage';
@@ -27,7 +27,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
   const [phase, setPhase] = useState<BreathPhase>('idle');
   const [phaseTimer, setPhaseTimer] = useState<number>(technique.inhaleTime);
   const [currentCycle, setCurrentCycle] = useState<number>(1);
-  const [targetCycles, setTargetCycles] = useState<number>(technique.recommendedCycles);
+  const [targetCycles] = useState<number>(technique.recommendedCycles);
   const [totalElapsedSeconds, setTotalElapsedSeconds] = useState<number>(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -39,16 +39,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Reset when technique changes
-  useEffect(() => {
-    setIsActive(false);
-    setIsPaused(false);
-    setPhase('idle');
-    setPhaseTimer(technique.inhaleTime);
-    setCurrentCycle(1);
-    setTargetCycles(technique.recommendedCycles);
-    setTotalElapsedSeconds(0);
-  }, [technique]);
+  // The parent remounts this component when a routine changes, keeping a fresh session state.
 
   // Phase Prompt Messages
   const getPhasePrompt = useCallback(() => {
@@ -67,6 +58,16 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
         return { title: 'Ready to Begin', desc: 'Find a comfortable seat and press Start when ready' };
     }
   }, [phase]);
+
+  // Completion trigger
+  const triggerCompletion = useCallback(() => {
+    confetti({
+      particleCount: 80,
+      spread: 70,
+      origin: { y: 0.6 }
+    });
+    setShowMoodModal(true);
+  }, []);
 
   // Phase switching handler
   const transitionToNextPhase = useCallback((currentPhase: BreathPhase) => {
@@ -123,17 +124,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
     if (hapticsEnabled) {
       soundEngine.triggerHaptics(true);
     }
-  }, [currentCycle, targetCycles, technique, soundEnabled, hapticsEnabled]);
-
-  // Completion trigger
-  const triggerCompletion = useCallback(() => {
-    confetti({
-      particleCount: 80,
-      spread: 70,
-      origin: { y: 0.6 }
-    });
-    setShowMoodModal(true);
-  }, []);
+  }, [currentCycle, targetCycles, technique, soundEnabled, hapticsEnabled, triggerCompletion]);
 
   // Main Timer Loop
   useEffect(() => {
@@ -242,28 +233,28 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
   return (
     <div 
       ref={containerRef}
-      className={`relative w-full flex flex-col items-center justify-between min-h-[620px] p-6 lg:p-10 rounded-3xl backdrop-blur-2xl bg-slate-900/60 border border-slate-800/80 shadow-2xl transition-all ${
+      className={`relative w-full overflow-hidden flex flex-col items-center justify-between min-h-[430px] p-4 lg:min-h-[440px] lg:p-5 rounded-2xl backdrop-blur-2xl bg-slate-900/60 border border-slate-800/80 shadow-2xl transition-all ${
         isFullscreen ? 'fixed inset-0 z-50 rounded-none bg-slate-950 p-8' : ''
       }`}
     >
       {/* Top Banner & Technique Info */}
-      <div className="w-full flex items-center justify-between gap-4">
-        <div>
+      <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <span 
             className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full text-white shadow-sm inline-block mb-1.5"
             style={{ background: technique.color }}
           >
             {technique.category}
           </span>
-          <h2 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+          <h2 className="truncate text-2xl font-extrabold text-white tracking-tight">
             {technique.name}
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <button
             onClick={onSelectOtherRoutine}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-700 text-xs font-semibold border border-slate-700/60 transition flex items-center gap-1"
+            className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-700/60 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white sm:flex-none sm:px-3.5 sm:py-1.5"
           >
             <span>Change Routine</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -279,13 +270,13 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
       </div>
 
       {/* Center Breathing Visualizer Engine */}
-      <div className="relative my-10 flex flex-col items-center justify-center">
+      <div className="relative my-3 flex flex-col items-center justify-center lg:my-4">
         {/* Outer Luminous Glow Aura */}
         <div 
           className="absolute rounded-full filter blur-3xl opacity-30 transition-all ease-in-out"
           style={{
-            width: '320px',
-            height: '320px',
+            width: '220px',
+            height: '220px',
             background: technique.color,
             transform: `scale(${getCircleScale()})`,
             transitionDuration: `${getTransitionDuration()}s`
@@ -293,7 +284,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
         />
 
         {/* Multi-layered SVG Wave Ring */}
-        <div className="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+        <div className="relative h-40 w-40 sm:h-56 sm:w-56 flex items-center justify-center">
           
           {/* Static Background Arc */}
           <svg className="absolute inset-0 w-full h-full transform -rotate-90">
@@ -320,7 +311,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
 
           {/* Dynamic Scaling Breath Orb */}
           <div 
-            className="relative w-44 h-44 rounded-full flex flex-col items-center justify-center text-center p-4 shadow-2xl transition-all ease-in-out border border-white/20"
+            className="relative h-28 w-28 rounded-full flex flex-col items-center justify-center text-center p-3 shadow-2xl transition-all ease-in-out border border-white/20 sm:h-32 sm:w-32 sm:p-4"
             style={{
               background: `radial-gradient(circle, ${technique.color}dd 0%, #090d16 100%)`,
               transform: `scale(${getCircleScale()})`,
@@ -329,7 +320,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
             }}
           >
             {/* Center Phase Countdown */}
-            <span className="text-4xl sm:text-5xl font-black text-white tracking-tighter drop-shadow-md">
+            <span className="text-4xl font-black text-white tracking-tighter drop-shadow-md">
               {phase === 'idle' ? technique.inhaleTime : phase === 'complete' ? '✓' : phaseTimer}
             </span>
             <span className="text-xs font-extrabold uppercase tracking-widest text-teal-200 mt-1 opacity-90">
@@ -339,32 +330,30 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
         </div>
 
         {/* Live Phase Guidance & Text */}
-        <div className="mt-8 text-center max-w-md px-4">
-          <h3 className="text-xl font-bold text-slate-100 mb-1 tracking-tight">
+        <div className="mt-2 max-w-md px-2 text-center sm:mt-3 sm:px-4">
+          <h3 className="text-base font-bold tracking-tight text-slate-100 sm:mb-1 sm:text-xl">
             {promptInfo.title}
           </h3>
-          <p className="text-sm text-slate-400 font-medium">
+          <p className="hidden text-sm font-medium text-slate-400 sm:block">
             {promptInfo.desc}
           </p>
         </div>
       </div>
 
       {/* Session Progress Stats Bar */}
-      <div className="w-full max-w-md bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3.5 mb-6 flex items-center justify-around text-center">
+      <div className="mb-3 grid w-full max-w-md grid-cols-3 items-center rounded-xl border border-slate-800/80 bg-slate-950/70 p-2 text-center lg:p-2.5">
         <div>
           <p className="text-[11px] font-semibold uppercase text-slate-400">Cycle</p>
           <p className="text-lg font-bold text-teal-300">
             {currentCycle} <span className="text-xs text-slate-500 font-normal">/ {targetCycles}</span>
           </p>
         </div>
-        <div className="h-8 w-px bg-slate-800" />
         <div>
           <p className="text-[11px] font-semibold uppercase text-slate-400">Total Time</p>
           <p className="text-lg font-bold text-indigo-300">
             {Math.floor(totalElapsedSeconds / 60)}m {totalElapsedSeconds % 60}s
           </p>
         </div>
-        <div className="h-8 w-px bg-slate-800" />
         <div>
           <p className="text-[11px] font-semibold uppercase text-slate-400">Pattern</p>
           <p className="text-xs font-bold text-slate-300 mt-1">
@@ -374,11 +363,11 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
       </div>
 
       {/* Main Interactive Controls */}
-      <div className="flex items-center gap-4">
+      <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
         {!isActive || isPaused ? (
           <button
             onClick={isActive ? handleResume : handleStart}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl font-bold text-base text-white shadow-xl shadow-teal-500/20 hover:scale-105 active:scale-95 transition-all duration-200"
+            className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white shadow-xl shadow-teal-500/20 hover:scale-105 active:scale-95 transition-all duration-200"
             style={{ background: technique.accentGradient }}
           >
             <Play className="w-5 h-5 fill-current" />
@@ -387,7 +376,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
         ) : (
           <button
             onClick={handlePause}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-2xl font-bold text-base bg-amber-500 hover:bg-amber-600 text-white shadow-xl shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all duration-200"
+            className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-amber-500 hover:bg-amber-600 text-white shadow-xl shadow-amber-500/20 hover:scale-105 active:scale-95 transition-all duration-200"
           >
             <Pause className="w-5 h-5 fill-current" />
             <span>Pause</span>

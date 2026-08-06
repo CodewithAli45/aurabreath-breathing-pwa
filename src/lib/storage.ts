@@ -1,6 +1,5 @@
 import { SessionRecord, UserStats, BreathingTechnique, AppPreferences } from '@/types';
 import { PRESET_TECHNIQUES } from '@/data/techniques';
-import { ALL_BADGES } from '@/data/badges';
 
 const SESSIONS_KEY = 'aurabreath_sessions';
 const STATS_KEY = 'aurabreath_stats';

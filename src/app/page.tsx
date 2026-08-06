@@ -19,7 +19,8 @@ import {
   saveCustomTechnique, 
   deleteCustomTechnique,
   getStoredPreferences,
-  savePreferences
+  savePreferences,
+  DEFAULT_STATS
 } from '@/lib/storage';
 import { Trophy, X, Sparkles, Wind } from 'lucide-react';
 
@@ -28,7 +29,7 @@ export default function Home() {
   const [techniques, setTechniques] = useState<BreathingTechnique[]>(PRESET_TECHNIQUES);
   const [selectedTechnique, setSelectedTechnique] = useState<BreathingTechnique>(PRESET_TECHNIQUES[0]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
-  const [stats, setStats] = useState<UserStats>(getStoredStats());
+  const [stats, setStats] = useState<UserStats>(DEFAULT_STATS);
   
   // Audio & Preferences State
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -43,19 +44,24 @@ export default function Home() {
 
   // Load state on mount
   useEffect(() => {
-    setTechniques(getAllTechniques());
-    setSessions(getStoredSessions());
-    setStats(getStoredStats());
+    const loadStoredState = window.setTimeout(() => {
+      setTechniques(getAllTechniques());
+      setSessions(getStoredSessions());
+      setStats(getStoredStats());
 
-    const prefs = getStoredPreferences();
-    setSoundEnabled(prefs.soundEnabled);
-    setAmbientSound(prefs.ambientSound);
-    setAmbientVolume(prefs.ambientVolume);
+      const prefs = getStoredPreferences();
+      setSoundEnabled(prefs.soundEnabled);
+      setAmbientSound(prefs.ambientSound);
+      setAmbientVolume(prefs.ambientVolume);
+    }, 0);
 
     // Listen for PWA prompt
     const handleBeforeInstall = () => setCanInstallPWA(true);
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => {
+      window.clearTimeout(loadStoredState);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    };
   }, []);
 
   // Handle Session Completion
@@ -108,7 +114,6 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col justify-between selection:bg-teal-500 selection:text-white">
       <div>
-        {/* Navigation Bar */}
         <Header
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -143,56 +148,35 @@ export default function Home() {
         )}
 
         {/* Main Content Area */}
-        <main className="max-w-7xl mx-auto px-4 lg:px-8 py-8">
+        <main className="max-w-7xl mx-auto px-4 lg:px-8 py-5">
           
           {/* TABS VIEW CONTROL */}
           {activeTab === 'breathe' && (
-            <div className="space-y-10">
+            <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+              <aside className="rounded-2xl border border-slate-800/80 bg-slate-900/55 p-3 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+                <div className="mb-3 flex items-center justify-between px-1">
+                  <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Wind className="h-4 w-4 text-teal-400" /> Routines</h3>
+                  <button onClick={() => setActiveTab('techniques')} className="text-[11px] font-semibold text-teal-400 hover:underline">All</button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:block lg:space-y-2">
+                  {techniques.map((tech) => (
+                    <button key={tech.id} onClick={() => setSelectedTechnique(tech)} className={`min-w-0 rounded-xl border p-2.5 text-left transition lg:w-full lg:p-3 ${selectedTechnique.id === tech.id ? 'border-teal-500 bg-teal-950/35 shadow-md shadow-teal-500/10' : 'border-slate-800 bg-slate-950/35 hover:border-slate-700'}`}>
+                      <span className="block truncate text-xs font-bold text-white lg:text-sm">{tech.name}</span>
+                      <span className="mt-0.5 block truncate text-[10px] text-slate-400 lg:text-[11px]">{tech.subtitle}</span>
+                      <span className="mt-1.5 block text-[10px] font-bold text-teal-300 lg:mt-2">{tech.inhaleTime}-{tech.holdInTime}-{tech.exhaleTime}-{tech.holdOutTime}</span>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+
               <BreathingVisualizer
+                key={selectedTechnique.id}
                 technique={selectedTechnique}
                 soundEnabled={soundEnabled}
                 hapticsEnabled={true}
                 onSessionComplete={handleSessionComplete}
                 onSelectOtherRoutine={() => setActiveTab('techniques')}
               />
-
-              {/* Quick Preset Selector Carousel */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <Wind className="w-5 h-5 text-teal-400" />
-                    <span>Quick Select Routine</span>
-                  </h3>
-                  <button
-                    onClick={() => setActiveTab('techniques')}
-                    className="text-xs font-semibold text-teal-400 hover:underline"
-                  >
-                    View All ({techniques.length}) →
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {techniques.slice(0, 3).map((tech) => (
-                    <div
-                      key={tech.id}
-                      onClick={() => setSelectedTechnique(tech)}
-                      className={`p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
-                        selectedTechnique.id === tech.id
-                          ? 'bg-teal-950/30 border-teal-500 shadow-md'
-                          : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
-                      }`}
-                    >
-                      <div>
-                        <h4 className="font-bold text-white text-sm">{tech.name}</h4>
-                        <p className="text-xs text-slate-400 mt-0.5">{tech.subtitle}</p>
-                      </div>
-                      <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-950 text-teal-300 border border-slate-800">
-                        {tech.inhaleTime}-{tech.holdInTime}-{tech.exhaleTime}-{tech.holdOutTime}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
@@ -230,18 +214,14 @@ export default function Home() {
         </main>
       </div>
 
-      {/* Floating Ambient Mixer */}
       <AmbientMixer
         currentSound={ambientSound}
         volume={ambientVolume}
         onSoundChange={handleAmbientChange}
       />
-
-      {/* PWA Installer Notification */}
       <PWAInstaller />
 
-      {/* Footer */}
-      <footer className="w-full border-t border-slate-900 py-6 px-4 text-center text-xs text-slate-500 font-medium">
+      <footer className="w-full border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500 font-medium">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-teal-400" />

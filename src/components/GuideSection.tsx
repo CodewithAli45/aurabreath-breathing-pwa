@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { BookOpen, ShieldCheck, HeartPulse, Brain, Zap, Moon } from 'lucide-react';
+import { BookOpen, ShieldCheck, HeartPulse, Brain, Moon } from 'lucide-react';
 
 export const GuideSection: React.FC = () => {
   return (
