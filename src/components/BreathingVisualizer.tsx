@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import confetti from 'canvas-confetti';
-import { Play, Pause, RotateCcw, Maximize2, Minimize2, CheckCircle2, ChevronRight, Sparkles } from 'lucide-react';
+import { Play, Pause, RotateCcw, Maximize2, Minimize2, CheckCircle2, ChevronRight, Sparkles, HelpCircle, X } from 'lucide-react';
 import { BreathingTechnique, BreathPhase, SessionRecord } from '@/types';
 import { soundEngine } from '@/lib/audio';
 import { saveSessionRecord } from '@/lib/storage';
@@ -33,6 +34,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
 
   // Mood check state
   const [showMoodModal, setShowMoodModal] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [moodBefore, setMoodBefore] = useState<string>('Neutral');
   const [moodAfter, setMoodAfter] = useState<string>('Peaceful');
 
@@ -253,6 +255,14 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
 
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <button
+            onClick={() => setShowGuide(true)}
+            className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-700/60 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white sm:flex-none sm:px-3.5 sm:py-1.5"
+            title="About this routine"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Guide</span>
+          </button>
+          <button
             onClick={onSelectOtherRoutine}
             className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-slate-700/60 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-700 hover:text-white sm:flex-none sm:px-3.5 sm:py-1.5"
           >
@@ -405,10 +415,67 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
         )}
       </div>
 
+      {/* Routine Guide Modal */}
+      {showGuide && typeof document !== 'undefined' && createPortal((
+
+        <div className="modal-layer fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 backdrop-blur-md animate-fadeIn">
+          <div className="w-full max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-2xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                  <HelpCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-2xl font-bold text-white">{technique.name}</h3>
+                  <p className="text-xs text-slate-400 mt-1">{technique.subtitle}</p>
+                </div>
+              </div>
+              <button onClick={() => setShowGuide(false)} className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-300 leading-relaxed">{technique.description}</p>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
+              <h4 className="text-sm font-bold text-white mb-3">Breathing pattern</h4>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                <div className="rounded-xl bg-teal-500/10 border border-teal-500/20 p-2 text-teal-300"><strong className="block text-base">{technique.inhaleTime}s</strong>Inhale</div>
+                <div className="rounded-xl bg-indigo-500/10 border border-indigo-500/20 p-2 text-indigo-300"><strong className="block text-base">{technique.holdInTime}s</strong>Hold in</div>
+                <div className="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-2 text-cyan-300"><strong className="block text-base">{technique.exhaleTime}s</strong>Exhale</div>
+                <div className="rounded-xl bg-purple-500/10 border border-purple-500/20 p-2 text-purple-300"><strong className="block text-base">{technique.holdOutTime}s</strong>Rest</div>
+              </div>
+              <p className="text-xs text-slate-400 mt-3">Recommended: {technique.recommendedCycles} cycles. Breathe through your nose when comfortable and keep the rhythm smooth.</p>
+            </div>
+
+            <div>
+              <h4 className="text-sm font-bold text-white mb-2">Potential benefits</h4>
+              <ul className="space-y-2">
+                {technique.benefits.map((benefit) => (
+                  <li key={benefit} className="flex items-start gap-2 text-sm text-slate-300">
+                    <Sparkles className="w-4 h-4 mt-0.5 shrink-0" style={{ color: technique.color }} />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <button
+              onClick={() => setShowGuide(false)}
+              className="w-full py-3.5 rounded-2xl text-white font-bold text-sm shadow-lg hover:brightness-110 transition"
+              style={{ background: technique.accentGradient }}
+            >
+              Start with this routine
+            </button>
+          </div>
+        </div>
+      ), document.body)}
+
       {/* Mood Check-In Modal */}
-      {showMoodModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+      {showMoodModal && typeof document !== 'undefined' && createPortal((
+
+        <div className="modal-layer fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/85 backdrop-blur-md animate-fadeIn">
+          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
             <div className="text-center">
               <div className="inline-flex p-3 rounded-full bg-teal-500/10 text-teal-400 mb-3">
                 <Sparkles className="w-6 h-6" />
@@ -463,7 +530,7 @@ export const BreathingVisualizer: React.FC<BreathingVisualizerProps> = ({
             </button>
           </div>
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 };

@@ -2,6 +2,66 @@ import { BreathingTechnique } from '@/types';
 
 export const PRESET_TECHNIQUES: BreathingTechnique[] = [
   {
+    id: 'morning-8am-basic',
+    name: '8AM Basic Exercise',
+    subtitle: 'Gentle Full-Body Wake Up',
+    description: 'A short beginner-friendly circuit to raise circulation, wake the joints and build a consistent morning habit. Move smoothly and stop if anything hurts.',
+    category: 'energy',
+    inhaleTime: 60,
+    holdInTime: 45,
+    exhaleTime: 45,
+    holdOutTime: 40,
+    recommendedCycles: 7,
+    benefits: [
+      'Wakes the body gently each morning',
+      'Supports circulation, mobility and strength',
+      'Builds a simple healthy daily habit'
+    ],
+    color: '#f59e0b',
+    accentGradient: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
+    iconName: 'Sun'
+  },
+  {
+    id: 'morning-stretch',
+    name: 'Morning Stretch',
+    subtitle: 'Mobility & Posture Reset',
+    description: 'A gentle stretching sequence for the neck, shoulders, hips and lower back. Ease into each position and never force a stretch.',
+    category: 'balance',
+    inhaleTime: 30,
+    holdInTime: 30,
+    exhaleTime: 30,
+    holdOutTime: 40,
+    recommendedCycles: 8,
+    benefits: [
+      'Improves flexibility and posture',
+      'Helps relieve morning stiffness',
+      'Supports comfortable everyday movement'
+    ],
+    color: '#06b6d4',
+    accentGradient: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
+    iconName: 'Activity'
+  },
+  {
+    id: 'morning-yoga',
+    name: 'Morning Yoga Flow',
+    subtitle: 'Balance, Strength & Calm',
+    description: 'A gentle Hatha-style flow to wake the body, improve balance and start the day with a calm mind. Move with your breath and avoid forcing poses.',
+    category: 'balance',
+    inhaleTime: 45,
+    holdInTime: 45,
+    exhaleTime: 45,
+    holdOutTime: 60,
+    recommendedCycles: 8,
+    benefits: [
+      'Builds balance, strength and flexibility',
+      'Calms the mind before the day begins',
+      'Supports healthy ageing and daily function'
+    ],
+    color: '#8b5cf6',
+    accentGradient: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+    iconName: 'Sparkles'
+  },
+  {
     id: '4-7-8-relaxing',
     name: '4-7-8 Relaxing Breath',
     subtitle: 'Nervous System Reset & Sleep Aid',
@@ -125,16 +185,16 @@ export const PRESET_TECHNIQUES: BreathingTechnique[] = [
     id: 'kegel-pelvic-floor',
     name: 'Kegel Exercise',
     subtitle: 'Pelvic Floor Strength & Control',
-    description: 'A guided contraction-and-release rhythm for pelvic floor training. Contract on inhale, hold, release on exhale, then rest before the next cycle.',
+    description: 'A guided squeeze-and-release pelvic floor routine. Tighten the muscles for 5 seconds, fully relax for 5 seconds, and repeat for 10 repetitions.',
     category: 'balance',
-    inhaleTime: 4,
-    holdInTime: 4,
-    exhaleTime: 4,
-    holdOutTime: 4,
+    inhaleTime: 5,
+    holdInTime: 0,
+    exhaleTime: 5,
+    holdOutTime: 0,
     recommendedCycles: 10,
     benefits: [
-      'Strengthens pelvic floor muscles',
-      'Improves bladder control and core support',
+      'Strengthens the muscles that support the bladder, rectum and uterus',
+      'Improves bladder and bowel control',
       'Builds mind-muscle awareness with timed cues'
     ],
     color: '#f472b6', // Pink/Rose

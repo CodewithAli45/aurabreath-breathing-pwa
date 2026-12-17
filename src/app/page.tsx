@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Header } from '@/components/Header';
 import { BreathingVisualizer } from '@/components/BreathingVisualizer';
+import { KegelExercise } from '@/components/KegelExercise';
+import { MovementRoutine } from '@/components/MovementRoutine';
 import { TechniqueSelector } from '@/components/TechniqueSelector';
 import { StatsDashboard } from '@/components/StatsDashboard';
 import { GuideSection } from '@/components/GuideSection';
@@ -10,6 +12,7 @@ import { AmbientMixer } from '@/components/AmbientMixer';
 import { PWAInstaller } from '@/components/PWAInstaller';
 import { BreathingTechnique, SessionRecord, UserStats, AmbientSoundType } from '@/types';
 import { PRESET_TECHNIQUES } from '@/data/techniques';
+import { MOVEMENT_ROUTINES } from '@/data/movementRoutines';
 import { ALL_BADGES } from '@/data/badges';
 import { 
   getStoredSessions, 
@@ -159,14 +162,32 @@ export default function Home() {
           {/* TABS VIEW CONTROL */}
           {activeTab === 'breathe' && (
             <div className="space-y-5">
-              <BreathingVisualizer
-                key={selectedTechnique.id}
-                technique={selectedTechnique}
-                soundEnabled={soundEnabled}
-                hapticsEnabled={true}
-                onSessionComplete={handleSessionComplete}
-                onSelectOtherRoutine={() => setActiveTab('techniques')}
-              />
+              {MOVEMENT_ROUTINES[selectedTechnique.id] ? (
+                <MovementRoutine
+                  key={selectedTechnique.id}
+                  routine={MOVEMENT_ROUTINES[selectedTechnique.id]}
+                  soundEnabled={soundEnabled}
+                  hapticsEnabled={true}
+                  onSessionComplete={handleSessionComplete}
+                  onSelectOtherRoutine={() => setActiveTab('techniques')}
+                />
+              ) : selectedTechnique.id === 'kegel-pelvic-floor' ? (
+                <KegelExercise
+                  soundEnabled={soundEnabled}
+                  hapticsEnabled={true}
+                  onSessionComplete={handleSessionComplete}
+                  onSelectOtherRoutine={() => setActiveTab('techniques')}
+                />
+              ) : (
+                <BreathingVisualizer
+                  key={selectedTechnique.id}
+                  technique={selectedTechnique}
+                  soundEnabled={soundEnabled}
+                  hapticsEnabled={true}
+                  onSessionComplete={handleSessionComplete}
+                  onSelectOtherRoutine={() => setActiveTab('techniques')}
+                />
+              )}
 
               <section className="rounded-2xl border border-slate-800/80 bg-slate-900/55 p-3">
                 <div className="mb-3 flex items-center justify-between px-1">
