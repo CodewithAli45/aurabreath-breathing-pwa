@@ -32,12 +32,6 @@ export const ALL_BADGES: Badge[] = [
     icon: 'Crown'
   },
   {
-    id: 'custom_creator',
-    name: 'Architect of Calm',
-    description: 'Created a custom breathing technique.',
-    icon: 'Wand2'
-  },
-  {
     id: 'night_owl',
     name: 'Restful Evening',
     description: 'Completed a soothing evening breathing exercise.',

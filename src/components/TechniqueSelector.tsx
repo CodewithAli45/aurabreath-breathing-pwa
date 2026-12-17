@@ -2,14 +2,12 @@
 
 import React, { useState } from 'react';
 import { BreathingTechnique } from '@/types';
-import { Play, Sparkles, Moon, Square, Activity, Heart, Zap, Sun, Clock, Trash2, Plus } from 'lucide-react';
+import { Play, Sparkles, Moon, Square, Activity, Heart, Zap, Sun, Clock } from 'lucide-react';
 
 interface TechniqueSelectorProps {
   techniques: BreathingTechnique[];
   selectedTechnique: BreathingTechnique;
   onSelectTechnique: (tech: BreathingTechnique) => void;
-  onOpenCustomBuilder: () => void;
-  onDeleteCustom?: (id: string) => void;
 }
 
 const renderIcon = (iconName: string, color: string) => {
@@ -28,9 +26,7 @@ const renderIcon = (iconName: string, color: string) => {
 export const TechniqueSelector: React.FC<TechniqueSelectorProps> = ({
   techniques,
   selectedTechnique,
-  onSelectTechnique,
-  onOpenCustomBuilder,
-  onDeleteCustom
+  onSelectTechnique
 }) => {
   const [filterCategory, setFilterCategory] = useState<string>('all');
 
@@ -39,13 +35,12 @@ export const TechniqueSelector: React.FC<TechniqueSelectorProps> = ({
     { id: 'sleep', label: 'Sleep & Calm' },
     { id: 'focus', label: 'Focus & Stress' },
     { id: 'balance', label: 'Balance & HRV' },
-    { id: 'energy', label: 'Energy Boost' },
-    { id: 'custom', label: 'My Custom' }
+    { id: 'energy', label: 'Energy Boost' }
   ];
 
   const filteredTechniques = filterCategory === 'all'
     ? techniques
-    : techniques.filter(t => t.category === filterCategory || (filterCategory === 'custom' && t.isCustom));
+    : techniques.filter((t) => t.category === filterCategory);
 
   return (
     <div className="w-full space-y-6">
@@ -55,14 +50,6 @@ export const TechniqueSelector: React.FC<TechniqueSelectorProps> = ({
           <h2 className="text-2xl font-black text-white tracking-tight">Breathing Routines</h2>
           <p className="text-sm text-slate-400 font-medium">Select a technique backed by respiratory science</p>
         </div>
-
-        <button
-          onClick={onOpenCustomBuilder}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-teal-500 to-indigo-600 text-white text-xs font-bold shadow-lg shadow-teal-500/20 hover:brightness-110 transition"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Create Custom Pattern</span>
-        </button>
       </div>
 
       {/* Category Pills */}
@@ -119,18 +106,7 @@ export const TechniqueSelector: React.FC<TechniqueSelectorProps> = ({
                     </div>
                   </div>
 
-                  {tech.isCustom && onDeleteCustom && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteCustom(tech.id);
-                      }}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
-                      title="Delete Custom Technique"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+
                 </div>
 
                 <p className="text-xs text-slate-400 line-clamp-2 mb-4 leading-relaxed">

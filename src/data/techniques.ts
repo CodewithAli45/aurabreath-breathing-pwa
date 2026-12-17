@@ -120,5 +120,25 @@ export const PRESET_TECHNIQUES: BreathingTechnique[] = [
     color: '#ec4899', // Pink
     accentGradient: 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
     iconName: 'Sun'
+  },
+  {
+    id: 'kegel-pelvic-floor',
+    name: 'Kegel Exercise',
+    subtitle: 'Pelvic Floor Strength & Control',
+    description: 'A guided contraction-and-release rhythm for pelvic floor training. Contract on inhale, hold, release on exhale, then rest before the next cycle.',
+    category: 'balance',
+    inhaleTime: 4,
+    holdInTime: 4,
+    exhaleTime: 4,
+    holdOutTime: 4,
+    recommendedCycles: 10,
+    benefits: [
+      'Strengthens pelvic floor muscles',
+      'Improves bladder control and core support',
+      'Builds mind-muscle awareness with timed cues'
+    ],
+    color: '#f472b6', // Pink/Rose
+    accentGradient: 'linear-gradient(135deg, #f472b6 0%, #db2777 100%)',
+    iconName: 'Heart'
   }
 ];

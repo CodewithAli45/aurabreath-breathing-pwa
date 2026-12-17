@@ -1,9 +1,7 @@
-import { SessionRecord, UserStats, BreathingTechnique, AppPreferences } from '@/types';
-import { PRESET_TECHNIQUES } from '@/data/techniques';
+import { SessionRecord, UserStats, AppPreferences } from '@/types';
 
 const SESSIONS_KEY = 'aurabreath_sessions';
 const STATS_KEY = 'aurabreath_stats';
-const CUSTOM_TECHNIQUES_KEY = 'aurabreath_custom';
 const PREFERENCES_KEY = 'aurabreath_preferences';
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
@@ -131,51 +129,7 @@ const updateStatsAfterSession = (session: SessionRecord): string[] => {
   return newBadgesUnlocked;
 };
 
-// Custom Techniques Storage
-export const getCustomTechniques = (): BreathingTechnique[] => {
-  if (!isClient) return [];
-  try {
-    const raw = localStorage.getItem(CUSTOM_TECHNIQUES_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
 
-export const saveCustomTechnique = (tech: Omit<BreathingTechnique, 'id' | 'category' | 'isCustom'>): BreathingTechnique => {
-  const current = getCustomTechniques();
-  const newTech: BreathingTechnique = {
-    ...tech,
-    id: 'custom_' + Date.now(),
-    category: 'custom',
-    isCustom: true
-  };
-  const updated = [newTech, ...current];
-  if (isClient) {
-    localStorage.setItem(CUSTOM_TECHNIQUES_KEY, JSON.stringify(updated));
-  }
-
-  // Check badge for custom routine creation
-  const stats = getStoredStats();
-  if (!stats.badges.includes('custom_creator')) {
-    stats.badges.push('custom_creator');
-    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-  }
-
-  return newTech;
-};
-
-export const deleteCustomTechnique = (id: string) => {
-  const current = getCustomTechniques();
-  const updated = current.filter(t => t.id !== id);
-  if (isClient) {
-    localStorage.setItem(CUSTOM_TECHNIQUES_KEY, JSON.stringify(updated));
-  }
-};
-
-export const getAllTechniques = (): BreathingTechnique[] => {
-  return [...PRESET_TECHNIQUES, ...getCustomTechniques()];
-};
 
 // App Preferences Storage
 export const getStoredPreferences = (): AppPreferences => {

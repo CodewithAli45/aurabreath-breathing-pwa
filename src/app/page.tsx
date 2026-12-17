@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from '@/components/Header';
 import { BreathingVisualizer } from '@/components/BreathingVisualizer';
 import { TechniqueSelector } from '@/components/TechniqueSelector';
-import { CustomRoutineForm } from '@/components/CustomRoutineForm';
 import { StatsDashboard } from '@/components/StatsDashboard';
 import { GuideSection } from '@/components/GuideSection';
 import { AmbientMixer } from '@/components/AmbientMixer';
@@ -15,18 +14,14 @@ import { ALL_BADGES } from '@/data/badges';
 import { 
   getStoredSessions, 
   getStoredStats, 
-  getAllTechniques, 
-  saveCustomTechnique, 
-  deleteCustomTechnique,
   getStoredPreferences,
   savePreferences,
   DEFAULT_STATS
 } from '@/lib/storage';
-import { Trophy, X, Sparkles, Wind } from 'lucide-react';
+import { Trophy, X, Sparkles, Wind, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<'breathe' | 'techniques' | 'stats' | 'custom' | 'guide'>('breathe');
-  const [techniques, setTechniques] = useState<BreathingTechnique[]>(PRESET_TECHNIQUES);
+  const [activeTab, setActiveTab] = useState<'breathe' | 'techniques' | 'stats' | 'guide'>('breathe');
   const [selectedTechnique, setSelectedTechnique] = useState<BreathingTechnique>(PRESET_TECHNIQUES[0]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [stats, setStats] = useState<UserStats>(DEFAULT_STATS);
@@ -39,13 +34,18 @@ export default function Home() {
   // Badge unlock banner state
   const [unlockedBadgeNotification, setUnlockedBadgeNotification] = useState<string | null>(null);
 
+  // Routines carousel state
+  const routinesTrackRef = useRef<HTMLDivElement>(null);
+  const [activeRoutinePage, setActiveRoutinePage] = useState(0);
+  const visibleRoutines = 2;
+  const routinePageCount = Math.ceil(PRESET_TECHNIQUES.length / visibleRoutines);
+
   // PWA install state
   const [canInstallPWA, setCanInstallPWA] = useState(false);
 
   // Load state on mount
   useEffect(() => {
     const loadStoredState = window.setTimeout(() => {
-      setTechniques(getAllTechniques());
       setSessions(getStoredSessions());
       setStats(getStoredStats());
 
@@ -85,23 +85,28 @@ export default function Home() {
     savePreferences({ soundEnabled: nextVal });
   };
 
-  // Save Custom Technique
-  const handleSaveCustomTechnique = (newTechData: Omit<BreathingTechnique, 'id' | 'category' | 'isCustom'>) => {
-    const created = saveCustomTechnique(newTechData);
-    const updatedList = getAllTechniques();
-    setTechniques(updatedList);
-    setSelectedTechnique(created);
-    setActiveTab('breathe');
+  const handleSelectKegel = () => {
+    const kegel = PRESET_TECHNIQUES.find((tech) => tech.id === 'kegel-pelvic-floor');
+    if (kegel) {
+      setSelectedTechnique(kegel);
+      setActiveTab('breathe');
+    }
   };
 
-  // Delete Custom Technique
-  const handleDeleteCustomTechnique = (id: string) => {
-    deleteCustomTechnique(id);
-    const updatedList = getAllTechniques();
-    setTechniques(updatedList);
-    if (selectedTechnique.id === id) {
-      setSelectedTechnique(PRESET_TECHNIQUES[0]);
-    }
+  const scrollToRoutinePage = (page: number) => {
+    const track = routinesTrackRef.current;
+    if (!track) return;
+    const pageWidth = track.clientWidth / visibleRoutines;
+    const clampedPage = Math.max(0, Math.min(routinePageCount - 1, page));
+    setActiveRoutinePage(clampedPage);
+    track.scrollTo({ left: clampedPage * pageWidth * visibleRoutines, behavior: 'smooth' });
+  };
+
+  const handleRoutinesScroll = () => {
+    const track = routinesTrackRef.current;
+    if (!track) return;
+    const pageWidth = track.clientWidth / visibleRoutines;
+    setActiveRoutinePage(Math.min(routinePageCount - 1, Math.round(track.scrollLeft / pageWidth)));
   };
 
   // Ambient sound handler
@@ -122,6 +127,7 @@ export default function Home() {
           canInstallPWA={canInstallPWA}
           onInstallPWA={() => {}}
           currentStreak={stats.currentStreak}
+          onSelectKegel={handleSelectKegel}
         />
 
         {/* New Achievement Badge Banner Notification */}
@@ -152,23 +158,7 @@ export default function Home() {
           
           {/* TABS VIEW CONTROL */}
           {activeTab === 'breathe' && (
-            <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-              <aside className="rounded-2xl border border-slate-800/80 bg-slate-900/55 p-3 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
-                <div className="mb-3 flex items-center justify-between px-1">
-                  <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Wind className="h-4 w-4 text-teal-400" /> Routines</h3>
-                  <button onClick={() => setActiveTab('techniques')} className="text-[11px] font-semibold text-teal-400 hover:underline">All</button>
-                </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:block lg:space-y-2">
-                  {techniques.map((tech) => (
-                    <button key={tech.id} onClick={() => setSelectedTechnique(tech)} className={`min-w-0 rounded-xl border p-2.5 text-left transition lg:w-full lg:p-3 ${selectedTechnique.id === tech.id ? 'border-teal-500 bg-teal-950/35 shadow-md shadow-teal-500/10' : 'border-slate-800 bg-slate-950/35 hover:border-slate-700'}`}>
-                      <span className="block truncate text-xs font-bold text-white lg:text-sm">{tech.name}</span>
-                      <span className="mt-0.5 block truncate text-[10px] text-slate-400 lg:text-[11px]">{tech.subtitle}</span>
-                      <span className="mt-1.5 block text-[10px] font-bold text-teal-300 lg:mt-2">{tech.inhaleTime}-{tech.holdInTime}-{tech.exhaleTime}-{tech.holdOutTime}</span>
-                    </button>
-                  ))}
-                </div>
-              </aside>
-
+            <div className="space-y-5">
               <BreathingVisualizer
                 key={selectedTechnique.id}
                 technique={selectedTechnique}
@@ -177,26 +167,74 @@ export default function Home() {
                 onSessionComplete={handleSessionComplete}
                 onSelectOtherRoutine={() => setActiveTab('techniques')}
               />
+
+              <section className="rounded-2xl border border-slate-800/80 bg-slate-900/55 p-3">
+                <div className="mb-3 flex items-center justify-between px-1">
+                  <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Wind className="h-4 w-4 text-teal-400" /> Routines</h3>
+                  <button onClick={() => setActiveTab('techniques')} className="text-[11px] font-semibold text-teal-400 hover:underline">All</button>
+                </div>
+
+                <div className="relative">
+                  <div
+                    ref={routinesTrackRef}
+                    onScroll={handleRoutinesScroll}
+                    className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 scrollbar-none"
+                  >
+                    {PRESET_TECHNIQUES.map((tech) => (
+                      <button
+                        key={tech.id}
+                        onClick={() => setSelectedTechnique(tech)}
+                        className={`w-[calc(50%-0.25rem)] min-w-0 shrink-0 snap-start rounded-xl border p-2.5 text-left transition ${selectedTechnique.id === tech.id ? 'border-teal-500 bg-teal-950/35 shadow-md shadow-teal-500/10' : 'border-slate-800 bg-slate-950/35 hover:border-slate-700'}`}
+                      >
+                        <span className="block truncate text-xs font-bold text-white lg:text-sm">{tech.name}</span>
+                        <span className="mt-0.5 block truncate text-[10px] text-slate-400 lg:text-[11px]">{tech.subtitle}</span>
+                        <span className="mt-1.5 block text-[10px] font-bold text-teal-300 lg:mt-2">{tech.inhaleTime}-{tech.holdInTime}-{tech.exhaleTime}-{tech.holdOutTime}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeRoutinePage > 0 && (
+                    <button
+                      onClick={() => scrollToRoutinePage(activeRoutinePage - 1)}
+                      className="absolute top-1/2 left-1 z-10 -translate-y-1/2 rounded-full border border-slate-700 bg-slate-950/90 p-1.5 text-slate-300 shadow-lg transition hover:text-white"
+                      aria-label="Previous routines"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                  )}
+                  {activeRoutinePage < routinePageCount - 1 && (
+                    <button
+                      onClick={() => scrollToRoutinePage(activeRoutinePage + 1)}
+                      className="absolute top-1/2 right-1 z-10 -translate-y-1/2 rounded-full border border-slate-700 bg-slate-950/90 p-1.5 text-slate-300 shadow-lg transition hover:text-white"
+                      aria-label="Next routines"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <input
+                  type="range"
+                  min="0"
+                  max={Math.max(0, routinePageCount - 1)}
+                  step="1"
+                  value={activeRoutinePage}
+                  onChange={(e) => scrollToRoutinePage(Number(e.target.value))}
+                  className="mt-2 w-full accent-teal-400 cursor-pointer"
+                  aria-label="Scroll routines"
+                />
+              </section>
             </div>
           )}
 
           {activeTab === 'techniques' && (
             <TechniqueSelector
-              techniques={techniques}
+              techniques={PRESET_TECHNIQUES}
               selectedTechnique={selectedTechnique}
               onSelectTechnique={(tech) => {
                 setSelectedTechnique(tech);
                 setActiveTab('breathe');
               }}
-              onOpenCustomBuilder={() => setActiveTab('custom')}
-              onDeleteCustom={handleDeleteCustomTechnique}
-            />
-          )}
-
-          {activeTab === 'custom' && (
-            <CustomRoutineForm
-              onSave={handleSaveCustomTechnique}
-              onCancel={() => setActiveTab('breathe')}
             />
           )}
 

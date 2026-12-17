@@ -2,23 +2,24 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Wind, Volume2, VolumeX, Smartphone, BarChart3, Sparkles, BookOpen, Layers } from 'lucide-react';
+import { Wind, Volume2, VolumeX, Smartphone, BarChart3, BookOpen, Layers, Heart } from 'lucide-react';
 
 interface HeaderProps {
-  activeTab: 'breathe' | 'techniques' | 'stats' | 'custom' | 'guide';
-  setActiveTab: (tab: 'breathe' | 'techniques' | 'stats' | 'custom' | 'guide') => void;
+  activeTab: 'breathe' | 'techniques' | 'stats' | 'guide';
+  setActiveTab: (tab: 'breathe' | 'techniques' | 'stats' | 'guide') => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   canInstallPWA: boolean;
   onInstallPWA: () => void;
   currentStreak: number;
+  onSelectKegel: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, soundEnabled, onToggleSound, canInstallPWA, onInstallPWA, currentStreak }) => {
+export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, soundEnabled, onToggleSound, canInstallPWA, onInstallPWA, currentStreak, onSelectKegel }) => {
   const tabs = [
     { id: 'breathe' as const, label: 'Breathe', icon: Wind },
     { id: 'techniques' as const, label: 'Routines', icon: Layers },
-    { id: 'custom' as const, label: 'Custom', icon: Sparkles },
+    { id: 'kegel' as const, label: 'Kegel', icon: Heart },
     { id: 'stats' as const, label: 'Stats & Streaks', icon: BarChart3 },
     { id: 'guide' as const, label: 'Guide', icon: BookOpen },
   ];
@@ -38,7 +39,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, soundEn
 
         <nav className="hidden items-center gap-1 rounded-2xl border border-slate-800/80 bg-slate-900/80 p-1.5 shadow-inner md:flex" aria-label="Main navigation">
           {tabs.map(({ id, label, icon: Icon }) => (
-            <button key={id} onClick={() => setActiveTab(id)} className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 ${activeTab === id ? 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-md shadow-teal-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}`}>
+            <button
+              key={id}
+              onClick={() => (id === 'kegel' ? onSelectKegel() : setActiveTab(id))}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 ${id !== 'kegel' && activeTab === id ? 'bg-gradient-to-r from-teal-500 to-cyan-600 text-white shadow-md shadow-teal-500/20' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}`}
+            >
               <Icon className="h-4 w-4" /><span>{label}</span>
             </button>
           ))}
@@ -57,7 +62,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, soundEn
 
       <nav className="mt-3 flex max-w-full items-center gap-1 overflow-x-auto border-t border-slate-800/60 pt-2.5 pb-0.5 md:hidden" aria-label="Mobile navigation">
         {tabs.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => setActiveTab(id)} className={`flex shrink-0 flex-col items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium ${activeTab === id ? 'font-semibold text-teal-400' : 'text-slate-400'}`}>
+          <button
+            key={id}
+            onClick={() => (id === 'kegel' ? onSelectKegel() : setActiveTab(id))}
+            className={`flex shrink-0 flex-col items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium ${id !== 'kegel' && activeTab === id ? 'font-semibold text-teal-400' : 'text-slate-400'}`}
+          >
             <Icon className="h-5 w-5" /><span>{id === 'stats' ? 'Stats' : label}</span>
           </button>
         ))}
